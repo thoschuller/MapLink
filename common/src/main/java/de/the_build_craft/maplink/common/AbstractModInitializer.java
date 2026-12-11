@@ -23,8 +23,6 @@ package de.the_build_craft.maplink.common;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import de.the_build_craft.maplink.common.clientMapHandlers.XaeroClientMapHandler;
@@ -55,6 +53,18 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static de.the_build_craft.maplink.common.CommonModConfig.*;
+
+#if MC_VER >= MC_26_4_0
+import static net.minecraft.commands.arguments.IntegerArgument.getInteger;
+import static net.minecraft.commands.arguments.IntegerArgument.integer;
+import static net.minecraft.commands.arguments.StringArgument.getString;
+import static net.minecraft.commands.arguments.StringArgument.word;
+#else
+import static com.mojang.brigadier.arguments.IntegerArgumentType.getInteger;
+import static com.mojang.brigadier.arguments.IntegerArgumentType.integer;
+import static com.mojang.brigadier.arguments.StringArgumentType.getString;
+import static com.mojang.brigadier.arguments.StringArgumentType.word;
+#endif
 
 /**
  * Base for all mod loader initializers
@@ -194,11 +204,11 @@ public abstract class AbstractModInitializer {
 		dispatcher.register(ignoreCommand);
 
 		LiteralArgumentBuilder<CommandSourceStack> setAfkTimeCommand = baseCommand.then(literal("set_afk_time")
-				.then(argument("player", StringArgumentType.word())
-						.then(argument("time", IntegerArgumentType.integer(0))
+				.then(argument("player", word())
+						.then(argument("time", integer(0))
 								.executes(context -> {
-                                    String playerName = StringArgumentType.getString(context, "player");
-                                    int time = IntegerArgumentType.getInteger(context, "time");
+                                    String playerName = getString(context, "player");
+                                    int time = getInteger(context, "time");
 									AbstractModInitializer.lastPlayerActivityTimeMap.put(playerName, System.currentTimeMillis() - time * 1000L);
 									AbstractModInitializer.AfkMap.put(playerName, time >= Math.max(30, config.general.timeUntilAfk));
 									Utils.sendToClientChat("Set AFK time for " + playerName + " to " + time);
@@ -208,13 +218,13 @@ public abstract class AbstractModInitializer {
 		dispatcher.register(setAfkTimeCommand);
 
 		LiteralArgumentBuilder<CommandSourceStack> setCurrentDimensionCommand = baseCommand.then(literal("set_current_dimension")
-				.then(argument("dimension", StringArgumentType.word())
+				.then(argument("dimension", word())
 						.executes(context -> {
 							if (connection == null){
 								Utils.sendErrorToClientChat("Not connected to a server!");
 							}
 							else{
-								String dimension = StringArgumentType.getString(context, "dimension");
+								String dimension = getString(context, "dimension");
 								connection.setCurrentDimension(dimension);
 								Utils.sendToClientChat("Set current-dimension to: " + dimension);
 							}
@@ -224,9 +234,9 @@ public abstract class AbstractModInitializer {
 		dispatcher.register(setCurrentDimensionCommand);
 
 		LiteralArgumentBuilder<CommandSourceStack> setCurrentDimensionOverwriteCommand = baseCommand.then(literal("set_current_dimension_overwrite")
-				.then(argument("on", StringArgumentType.word())
+				.then(argument("on", word())
 						.executes(context -> {
-							overwriteCurrentDimension = Boolean.parseBoolean(StringArgumentType.getString(context, "on"));
+							overwriteCurrentDimension = Boolean.parseBoolean(getString(context, "on"));
 							Utils.sendToClientChat("Set dimension-overwrite to: " + overwriteCurrentDimension);
 							return 1;
 						})));
@@ -234,9 +244,9 @@ public abstract class AbstractModInitializer {
 		dispatcher.register(setCurrentDimensionOverwriteCommand);
 
         LiteralArgumentBuilder<CommandSourceStack> setInvisibilityRecoveryCommand = baseCommand.then(literal("set_invisibility_recovery")
-                .then(argument("on", StringArgumentType.word())
+                .then(argument("on", word())
                         .executes(context -> {
-                            CommonModConfig.setInvisibilityRecovery(Boolean.parseBoolean(StringArgumentType.getString(context, "on")));
+                            CommonModConfig.setInvisibilityRecovery(Boolean.parseBoolean(getString(context, "on")));
                             Utils.sendToClientChat("Set invisibility recovery to: " + config.general.invisibilityRecovery);
                             return 1;
                         })));
@@ -275,8 +285,8 @@ public abstract class AbstractModInitializer {
         dispatcher.register(refreshMarkersCommand);
 
         LiteralArgumentBuilder<CommandSourceStack> loadMapTiles = baseCommand.then(literal("download_tiles")
-                .then(argument("chunksX", IntegerArgumentType.integer(4, 2500))
-                .then(argument("chunksZ", IntegerArgumentType.integer(4, 2500))
+                .then(argument("chunksX", integer(4, 2500))
+                .then(argument("chunksZ", integer(4, 2500))
                 .then(argument("center", ColumnPosArgument.columnPos())
                     .executes(context -> {
                         if (!(connection instanceof BlueMapConnection)) {
@@ -284,8 +294,8 @@ public abstract class AbstractModInitializer {
                             return 0;
                         }
 
-                        int chunksX = IntegerArgumentType.getInteger(context, "chunksX") + 2;
-                        int chunksZ = IntegerArgumentType.getInteger(context, "chunksZ") + 2;
+                        int chunksX = getInteger(context, "chunksX") + 2;
+                        int chunksZ = getInteger(context, "chunksZ") + 2;
                         BlockPos center = parseClientPos(context.getArgument("center", Coordinates.class));
                         float GB = (float) (Math.ceil(chunksX * chunksZ * 16*16 * 4 * 1e-9f * 100) / 100f);
                         Utils.sendToClientChat(Text.literal("(I recommend using the right-click option on the world map!) | This will require at least ")
@@ -303,17 +313,17 @@ public abstract class AbstractModInitializer {
                         }
                         return 1;
                     })
-                    .then(argument("map", StringArgumentType.word())
+                    .then(argument("map", word())
                             .executes(context -> {
                                 if (!(connection instanceof BlueMapConnection)) {
                                     Utils.sendErrorToClientChat("Currently only available for Bluemap. This will be expanded in future updates ☺");
                                     return 0;
                                 }
 
-                                int chunksX = IntegerArgumentType.getInteger(context, "chunksX") + 2;
-                                int chunksZ = IntegerArgumentType.getInteger(context, "chunksZ") + 2;
+                                int chunksX = getInteger(context, "chunksX") + 2;
+                                int chunksZ = getInteger(context, "chunksZ") + 2;
                                 BlockPos center = parseClientPos(context.getArgument("center", Coordinates.class));
-                                String map = StringArgumentType.getString(context, "map");
+                                String map = getString(context, "map");
                                 Thread thread = new Thread(() -> {
                                     Utils.sendToClientChat("converting tiles...");
                                     if (connection.downloadTiles(map, AreaSelection.fromCenter(center.getX() >> 4, center.getZ() >> 4, chunksX, chunksZ))) {

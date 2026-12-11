@@ -24,6 +24,10 @@ package de.the_build_craft.maplink.fabric;
 import com.mojang.brigadier.CommandDispatcher;
 import de.the_build_craft.maplink.common.AbstractModInitializer;
 import de.the_build_craft.maplink.common.MainThreadTaskQueue;
+#if MC_VER >= MC_26_4_0
+import de.the_build_craft.maplink.common.clientMapHandlers.ClientMapHandler;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+#endif
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 #if MC_VER > MC_1_18_2
@@ -59,6 +63,10 @@ public class FabricClientProxy implements AbstractModInitializer.IEventProxy
 		#else
 		FabricMain.registerClientCommands((CommandDispatcher<CommandSourceStack>) (CommandDispatcher<?>) ClientCommandManager.DISPATCHER);
 		#endif
+
+        #if MC_VER >= MC_26_4_0
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> ClientMapHandler.closeIconTextures());
+        #endif
 
 		ClientTickEvents.END_CLIENT_TICK.register(t -> MainThreadTaskQueue.executeQueuedTasks());
 

@@ -22,7 +22,11 @@ package de.the_build_craft.maplink.common.clientMapHandlers;
 
 import de.the_build_craft.maplink.common.waypoints.Position;
 import de.the_build_craft.maplink.common.waypoints.WaypointState;
+#if MC_VER >= MC_26_4_0
+import net.minecraft.client.renderer.texture.TextureResources;
+#else
 import net.minecraft.client.renderer.texture.DynamicTexture;
+#endif
 #if MC_VER >= MC_1_19_4
 import org.joml.Matrix4f;
 #else
@@ -35,6 +39,10 @@ import com.mojang.math.Matrix4f;
  */
 public interface IXaeroMiniMapSupport extends IXaeroMapSupport {
     void addOrUpdateMiniMapWaypoint(Position position, WaypointState waypointState, boolean miniMap);
+    #if MC_VER >= MC_26_4_0
+    void batchDrawCustomIcon(Matrix4f matrix, TextureResources dynamicTexture, float x, float y, int width, int height, float a);
+    #else
     void batchDrawCustomIcon(Matrix4f matrix, DynamicTexture dynamicTexture, float x, float y, int width, int height, float a);
+    #endif
     void drawAllCustomIcons();
 }

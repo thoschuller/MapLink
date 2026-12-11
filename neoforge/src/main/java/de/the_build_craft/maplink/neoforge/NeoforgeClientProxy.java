@@ -24,6 +24,10 @@ package de.the_build_craft.maplink.neoforge;
 import com.mojang.brigadier.CommandDispatcher;
 import de.the_build_craft.maplink.common.AbstractModInitializer;
 import de.the_build_craft.maplink.common.MainThreadTaskQueue;
+#if MC_VER >= MC_26_4_0
+import de.the_build_craft.maplink.common.clientMapHandlers.ClientMapHandler;
+import net.neoforged.neoforge.client.event.lifecycle.ClientStoppingEvent;
+#endif
 import net.minecraft.commands.CommandSourceStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -71,6 +75,13 @@ public class NeoforgeClientProxy implements AbstractModInitializer.IEventProxy
 	#endif
 		MainThreadTaskQueue.executeQueuedTasks();
 	}
+
+    #if MC_VER >= MC_26_4_0
+    @SubscribeEvent
+    public void onClientStopping(ClientStoppingEvent event) {
+        ClientMapHandler.closeIconTextures();
+    }
+    #endif
 
 	@SubscribeEvent
 	public void onClientLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {

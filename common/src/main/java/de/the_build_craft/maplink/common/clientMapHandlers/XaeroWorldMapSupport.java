@@ -33,7 +33,9 @@ import de.the_build_craft.maplink.common.waypoints.CustomWorldMapWaypoint;
 import de.the_build_craft.maplink.common.waypoints.Int3;
 import de.the_build_craft.maplink.common.waypoints.Position;
 import de.the_build_craft.maplink.common.waypoints.WaypointState;
+#if MC_VER < MC_26_4_0
 import net.minecraft.client.renderer.texture.DynamicTexture;
+#endif
 import xaero.map.WorldMap;
 import xaero.map.common.config.option.WorldMapProfiledConfigOptions;
 #if MC_VER >= MC_1_21_11
@@ -129,10 +131,18 @@ public class XaeroWorldMapSupport implements IXaeroWorldMapSupport {
     public Object getXaeroIcon(String link) {
         if (iconLinkToXaeroIcon.containsKey(link))
             return iconLinkToXaeroIcon.get(link);
+        #if MC_VER >= MC_26_4_0
+        var dynamicTexture = ClientMapHandler.getDynamicTexture(link);
+        #else
         DynamicTexture dynamicTexture = ClientMapHandler.getDynamicTexture(link);
+        #endif
         if (dynamicTexture == null) return null;
-        #if MC_VER >= MC_1_21_5
+        #if MC_VER >= MC_26_4_0
+        GpuTexture texture = dynamicTexture.texture();
+        #elif MC_VER >= MC_1_21_5
         GpuTexture texture = dynamicTexture.getTexture();
+        #endif
+        #if MC_VER >= MC_1_21_5
         XaeroIcon icon = XaeroIconAtlas.Builder.begin().setPreparedTexture(texture)
                 .setIconWidth(texture.getWidth(0)).setWidth(texture.getWidth(0)).build().createIcon();
         #else

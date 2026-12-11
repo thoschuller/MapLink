@@ -25,6 +25,12 @@ import net.minecraft.util.Mth;
 
 import java.util.UUID;
 
+#if MC_VER >= MC_26_4_0
+import static java.lang.Math.clamp;
+#else
+import static net.minecraft.util.Mth.clamp;
+#endif
+
 import static de.the_build_craft.maplink.common.CommonModConfig.config;
 
 /**
@@ -62,7 +68,7 @@ public class MutablePlayerPosition {
         prevPos.updateFrom(pos);
         pos.updateFrom(newPos);
         prevUpdate = System.currentTimeMillis();
-        interpolationTime = Mth.clamp(config.general.interpolationTime, 1.0, 100.0);
+        interpolationTime = clamp(config.general.interpolationTime, 1.0, 100.0);
     }
 
     //from https://easings.net/#easeInOutCubic
@@ -72,16 +78,16 @@ public class MutablePlayerPosition {
 
     public double getLerpedX() {
         if (config.general.interpolationTime < 1) return pos.x;
-        return Mth.lerp(easeInOutCubic(Mth.clamp((System.currentTimeMillis() - prevUpdate) / interpolationTime, 0, 1)), prevPos.x, pos.x);
+        return Mth.lerp(easeInOutCubic(clamp((System.currentTimeMillis() - prevUpdate) / interpolationTime, 0, 1)), prevPos.x, pos.x);
     }
 
     public double getLerpedY() {
         if (config.general.interpolationTime < 1) return pos.y;
-        return Mth.lerp(easeInOutCubic(Mth.clamp((System.currentTimeMillis() - prevUpdate) / interpolationTime, 0, 1)), prevPos.y, pos.y);
+        return Mth.lerp(easeInOutCubic(clamp((System.currentTimeMillis() - prevUpdate) / interpolationTime, 0, 1)), prevPos.y, pos.y);
     }
 
     public double getLerpedZ() {
         if (config.general.interpolationTime < 1) return pos.z;
-        return Mth.lerp(easeInOutCubic(Mth.clamp((System.currentTimeMillis() - prevUpdate) / interpolationTime, 0, 1)), prevPos.z, pos.z);
+        return Mth.lerp(easeInOutCubic(clamp((System.currentTimeMillis() - prevUpdate) / interpolationTime, 0, 1)), prevPos.z, pos.z);
     }
 }

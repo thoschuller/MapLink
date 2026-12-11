@@ -20,8 +20,6 @@
 
 package de.the_build_craft.maplink.common.waypoints;
 
-import net.minecraft.util.Mth;
-
 import java.util.List;
 import java.util.Objects;
 
@@ -98,6 +96,10 @@ public class Color {
         return (r & 255) << 8 | (g & 255) << 16 | (b & 255) << 24 | ((int)(a * 255) & 255);
     }
 
+    public static float clampAlpha(float alpha, float min, float max) {
+        return alpha < min ? min : Math.min(alpha, max);
+    }
+
     public static Color combineColors(List<Color> colors, float alphaMul, float alphaMin, float alphaMax) {
         float alphaSum = 0;
         float currAlphaMax = 0;
@@ -114,7 +116,7 @@ public class Color {
             g += c.g * factor;
             b += c.b * factor;
         }
-        float a = Mth.clamp(currAlphaMax * alphaMul, alphaMin, alphaMax);
+        float a = clampAlpha(currAlphaMax * alphaMul, alphaMin, alphaMax);
         return new Color(Math.round(r), Math.round(g), Math.round(b), a);
     }
 

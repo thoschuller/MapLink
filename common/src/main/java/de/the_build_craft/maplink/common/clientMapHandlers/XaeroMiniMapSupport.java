@@ -26,7 +26,11 @@ import de.the_build_craft.maplink.common.AbstractModInitializer;
 import de.the_build_craft.maplink.common.MainThreadTaskQueue;
 import de.the_build_craft.maplink.common.waypoints.*;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+#if MC_VER >= MC_26_4_0
+import net.minecraft.client.renderer.texture.TextureResources;
+#else
 import net.minecraft.client.renderer.texture.DynamicTexture;
+#endif
 #if MC_VER >= MC_1_19_4
 import org.joml.Matrix4f;
 #else
@@ -62,7 +66,11 @@ public class XaeroMiniMapSupport implements IXaeroMiniMapSupport {
     public static final Map<String, TempWaypoint> idToHudMarker = new ConcurrentHashMap<>();
     public static final Map<String, TempWaypoint> idToMiniMapMarker = new ConcurrentHashMap<>();
 
+    #if MC_VER >= MC_26_4_0
+    private final Map<TextureResources, List<XaeroIconRenderData>> textureToData = new Object2ObjectOpenHashMap<>();
+    #else
     private final Map<DynamicTexture, List<XaeroIconRenderData>> textureToData = new Object2ObjectOpenHashMap<>();
+    #endif
     int xaeroAutoConvertToKmThreshold;
 
     public XaeroMiniMapSupport() {
@@ -169,7 +177,11 @@ public class XaeroMiniMapSupport implements IXaeroMiniMapSupport {
     }
 
     @Override
+    #if MC_VER >= MC_26_4_0
+    public void batchDrawCustomIcon(Matrix4f matrix, TextureResources dynamicTexture, float x, float y, int width, int height, float a) {
+    #else
     public void batchDrawCustomIcon(Matrix4f matrix, DynamicTexture dynamicTexture, float x, float y, int width, int height, float a) {
+    #endif
         if (dynamicTexture == null) return;
         if (!textureToData.containsKey(dynamicTexture)) textureToData.put(dynamicTexture, new ArrayList<>());
         try {
@@ -209,8 +221,14 @@ public class XaeroMiniMapSupport implements IXaeroMiniMapSupport {
                 RenderSystem::bindTexture,
                 CustomRenderTypes.GUI_NEAREST);
                 #endif
+        #if MC_VER >= MC_26_4_0
+        for (Map.Entry<TextureResources, List<XaeroIconRenderData>> iconData : textureToData.entrySet()) {
+        #else
         for (Map.Entry<DynamicTexture, List<XaeroIconRenderData>> iconData : textureToData.entrySet()) {
-            #if MC_VER >= MC_26_1_0
+        #endif
+            #if MC_VER >= MC_26_4_0
+            BufferBuilder buffer = renderer.begin(iconData.getKey().textureView());
+            #elif MC_VER >= MC_26_1_0
             BufferBuilder buffer = renderer.begin(iconData.getKey().getTextureView());
             #elif MC_VER >= MC_1_21_5
             BufferBuilder buffer = renderer.begin(iconData.getKey().getTexture());
